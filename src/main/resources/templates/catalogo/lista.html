@@ -41,7 +41,8 @@
   <div class="text-center py-4" th:if="${#lists.isEmpty(vehiculos)}">
     <p class="text-muted" th:text="#{catalogo.vacio}">No hay vehículos disponibles.</p>
   </div>
-  <p class="mg-referencial mt-4 mb-0" th:if="${cambio}"><i class="bi bi-currency-exchange me-1"></i>
+  <p class="mg-referencial mt-4 mb-1"><i class="bi bi-receipt me-1"></i><span th:text="#{moneda.igvIncluido}">Precios en soles (S/) con IGV incluido.</span></p>
+  <p class="mg-referencial mb-0" th:if="${cambio}"><i class="bi bi-currency-exchange me-1"></i>
     <span th:if="${!cambio.respaldo}" th:text="#{catalogo.referencial(${cambio.simbolo}, ${#temporals.format(cambio.fecha, #messages.msg('formato.fecha'))})}">referencial</span>
     <span th:if="${cambio.respaldo}" th:text="#{catalogo.referencialRespaldo(${cambio.simbolo})}">aproximado</span>
     · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" th:text="#{catalogo.fuenteCambio}">ExchangeRate-API</a></p>
