@@ -29,6 +29,7 @@ public class Vehiculo {
         FOTOS.put("land cruiser", "landcruiser");
         FOTOS.put("coaster", "coaster");
         FOTOS.put("county", "county");
+        FOTOS.put("paradiso", "paradiso");
         FOTOS.put("h-1", "h1");
         FOTOS.put("sprinter", "sprinter");
         FOTOS.put("hiace", "hiace");

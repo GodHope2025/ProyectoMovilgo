@@ -26,7 +26,7 @@ class FlotaInicialTest {
 
     @Test
     void cadaVehiculoTieneSuFoto() {
-        assertThat(DatosIniciales.flota()).hasSize(13).allSatisfy(v -> {
+        assertThat(DatosIniciales.flota()).hasSize(14).allSatisfy(v -> {
             assertThat(v.getImagen()).as(v.getModelo()).isNotNull();
             assertThat(getClass().getResource("/static" + v.getImagen())).as(v.getImagen()).isNotNull();
         });
@@ -37,7 +37,7 @@ class FlotaInicialTest {
         Map<Categoria, Long> porCategoria = DatosIniciales.flota().stream()
                 .collect(Collectors.groupingBy(Vehiculo::getTipo, Collectors.counting()));
         assertThat(porCategoria.get(Categoria.CAMIONETA)).isEqualTo(4);
-        assertThat(porCategoria.get(Categoria.BUS)).isEqualTo(2);
+        assertThat(porCategoria.get(Categoria.BUS)).isEqualTo(3);
         assertThat(porCategoria.get(Categoria.MINIVAN)).isEqualTo(3);
         assertThat(porCategoria.get(Categoria.AUTO)).isEqualTo(3);
     }
@@ -57,7 +57,7 @@ class FlotaInicialTest {
 
         new DatosIniciales(vehiculos, usuarios, clientes, mock(PasswordEncoder.class), "Clave123*").run();
 
-        verify(vehiculos, times(7)).save(any(Vehiculo.class));
+        verify(vehiculos, times(8)).save(any(Vehiculo.class));
         verify(clientes, never()).registrar(any());
     }
 }

@@ -54,6 +54,7 @@ public class DatosIniciales implements CommandLineRunner {
                 new Vehiculo("Mitsubishi", "L200 4x4", "Camioneta minera", new BigDecimal("300.00")),
                 new Vehiculo("Nissan", "Frontier 4x4", "Camioneta minera", new BigDecimal("310.00")),
                 new Vehiculo("Toyota", "Land Cruiser 70", "Camioneta minera", new BigDecimal("390.00")),
+                new Vehiculo("Marcopolo", "Paradiso 1200 (50 asientos)", "Bus de personal", new BigDecimal("1250.00")),
                 new Vehiculo("Toyota", "Coaster", "Bus de personal", new BigDecimal("650.00")),
                 new Vehiculo("Hyundai", "County", "Bus de personal", new BigDecimal("560.00")),
                 new Vehiculo("Hyundai", "H-1", "Minivan", new BigDecimal("260.00")),
