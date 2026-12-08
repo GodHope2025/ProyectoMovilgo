@@ -43,11 +43,13 @@ class ApiPublicaTest {
         when(vehiculos.catalogo(Categoria.BUS)).thenReturn(List.of(coaster));
         when(vehiculos.resumenPorCategoria()).thenReturn(List.of(new ResumenCategoria(Categoria.BUS, 1, new BigDecimal("650.00"))));
         TipoCambioService cambio = mock(TipoCambioService.class);
-        when(cambio.de("USD")).thenReturn(Optional.of(new TipoCambio("USD", "US$", new BigDecimal("0.287"), LocalDate.of(2026, 12, 7), false)));
+        TipoCambio dolar = new TipoCambio("USD", "US$", new BigDecimal("0.287"), LocalDate.of(2026, 12, 7), false);
+        when(cambio.de("USD")).thenReturn(Optional.of(dolar));
         when(cambio.de("EUR")).thenReturn(Optional.empty());
 
         IdiomaConfig idioma = new IdiomaConfig();
-        mvc = MockMvcBuilders.standaloneSetup(new VehiculoApiController(vehiculos, new Textos(mensajes)), new TipoCambioApiController(cambio))
+        VehiculoApiController apiVehiculos = new VehiculoApiController(vehiculos, new Textos(mensajes));
+        mvc = MockMvcBuilders.standaloneSetup(apiVehiculos, new TipoCambioApiController(cambio))
                 .setLocaleResolver(idioma.localeResolver()).addInterceptors(idioma.cambioDeIdioma()).build();
     }
 
