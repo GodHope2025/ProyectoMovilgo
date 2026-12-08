@@ -12,7 +12,9 @@ import static org.hamcrest.Matchers.not;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.time.LocalDate;
 import java.util.Locale;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ResourceBundleMessageSource;
@@ -27,11 +29,14 @@ import pe.movilgo.movilgo.controller.CatalogoController;
 import pe.movilgo.movilgo.controller.ClienteController;
 import pe.movilgo.movilgo.controller.InicioController;
 import pe.movilgo.movilgo.controller.LegalController;
+import pe.movilgo.movilgo.controller.TipoCambioAdvice;
 import pe.movilgo.movilgo.dto.ResumenCategoria;
 import pe.movilgo.movilgo.model.Categoria;
 import pe.movilgo.movilgo.model.Vehiculo;
 import pe.movilgo.movilgo.service.ClienteService;
 import pe.movilgo.movilgo.service.VehiculoService;
+import pe.movilgo.movilgo.service.cambio.TipoCambio;
+import pe.movilgo.movilgo.service.cambio.TipoCambioService;
 
 /**
  * Renderiza las páginas públicas con Thymeleaf en los tres idiomas (HU-16 y HU-17).
@@ -69,9 +74,14 @@ class VistasI18nTest {
                 new ResumenCategoria(Categoria.BUS, 1, new BigDecimal("650.00")),
                 new ResumenCategoria(Categoria.SCOOTER, 0, null)));
 
+        TipoCambioService cambio = mock(TipoCambioService.class);
+        when(cambio.para(Locale.ENGLISH)).thenReturn(Optional.of(
+                new TipoCambio("USD", "US$", new BigDecimal("0.287029"), LocalDate.of(2026, 12, 7), false)));
+
         IdiomaConfig idioma = new IdiomaConfig();
         mvc = MockMvcBuilders.standaloneSetup(new InicioController(vehiculos), new CatalogoController(vehiculos), new LegalController(),
                         new AuthController(), new ClienteController(mock(ClienteService.class), new Textos(mensajes)))
+                .setControllerAdvice(new TipoCambioAdvice(cambio))
                 .setViewResolvers(vistas)
                 .setLocaleResolver(idioma.localeResolver())
                 .addInterceptors(idioma.cambioDeIdioma())
@@ -143,5 +153,14 @@ class VistasI18nTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Sua senha deve ter:")))
                 .andExpect(content().string(containsString("data-texto-ocultar=\"Ocultar senha\"")));
+    }
+
+    @Test
+    void enInglesMuestraPrecioReferencialEnDolares() throws Exception {
+        mvc.perform(get("/catalogo/buses").param("lang", "en"))
+                .andExpect(content().string(containsString("≈ US$ 186.57")))
+                .andExpect(content().string(containsString("You are charged in soles")));
+        mvc.perform(get("/catalogo/buses").param("lang", "es"))
+                .andExpect(content().string(not(containsString("US$"))));
     }
 }

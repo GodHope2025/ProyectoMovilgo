@@ -17,6 +17,7 @@
       <h2 class="h5" th:text="|${vehiculo.marca} ${vehiculo.modelo}|">Toyota Hilux</h2>
       <p class="mb-0"><span class="fw-bold mg-precio" th:text="|S/ ${vehiculo.precioDia}|">S/ 320</span> <span th:text="#{moneda.porDia}">por día</span> ·
         <span th:text="#{reserva.planes}">planes</span></p>
+      <span class="mg-referencial d-block" th:if="${cambio}" th:text="|≈ ${cambio.convertir(vehiculo.precioDia)}|">≈ US$ 91.85</span>
     </div>
       </div>
     </div>
@@ -41,6 +42,10 @@
     <p class="small text-muted mt-3 mb-0" th:text="#{reserva.nota}">nota</p>
     <button class="btn mg-btn mt-3" type="submit" th:text="#{general.reservar}">Reservar</button>
   </form>
+  <p class="mg-referencial mt-4 mb-0" th:if="${cambio}"><i class="bi bi-currency-exchange me-1"></i>
+    <span th:if="${!cambio.respaldo}" th:text="#{catalogo.referencial(${cambio.simbolo}, ${#temporals.format(cambio.fecha, #messages.msg('formato.fecha'))})}">referencial</span>
+    <span th:if="${cambio.respaldo}" th:text="#{catalogo.referencialRespaldo(${cambio.simbolo})}">aproximado</span>
+    · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" th:text="#{catalogo.fuenteCambio}">ExchangeRate-API</a></p>
 </main>
 <footer th:replace="~{fragmentos/layout :: pie}"></footer>
 </body>
