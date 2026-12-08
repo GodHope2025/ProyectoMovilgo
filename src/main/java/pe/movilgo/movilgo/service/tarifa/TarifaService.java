@@ -22,7 +22,7 @@ public class TarifaService {
         return estrategias.stream()
                 .filter(e -> e.aplicaA(cliente))
                 .findFirst()
-                .orElseThrow(() -> new ReglaNegocioException("No hay tarifa para este cliente"))
+                .orElseThrow(() -> new ReglaNegocioException("error.tarifa.sinTarifa"))
                 .calcular(precioDia, dias);
     }
 }

@@ -71,3 +71,12 @@ a { color: var(--mg-ambar-oscuro); }
 .mg-chip { border: 1px solid #D3D1C7; border-radius: 999px; background: #fff; color: var(--mg-carbon); }
 .mg-chip:hover { border-color: var(--mg-ambar); }
 .mg-chip.activo { background: var(--mg-carbon); color: var(--mg-ambar); border-color: var(--mg-carbon); }
+
+/* v0.4.0: selector de idioma (i18n) y catálogo por categorías */
+.mg-idioma { border: 1px solid rgba(255,255,255,.35); color: #fff; }
+.mg-idioma:hover, .mg-idioma:focus { background: rgba(255,255,255,.12); color: #fff; }
+.mg-categoria { overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+.mg-categoria:hover { transform: translateY(-4px); box-shadow: 0 .75rem 1.5rem rgba(31,37,35,.18) !important; }
+.mg-categoria .mg-foto { height: 190px; }
+.mg-categoria .stretched-link:focus-visible { outline: 3px solid var(--mg-ambar, #EF9F27); }
+.mg-referencial { font-size: .8rem; color: #6c757d; }

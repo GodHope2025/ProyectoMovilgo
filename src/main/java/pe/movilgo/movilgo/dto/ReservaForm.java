@@ -12,11 +12,11 @@ public class ReservaForm {
     @NotNull
     private Long idVehiculo;
 
-    @NotNull(message = "Elige la fecha de inicio")
+    @NotNull(message = "{validacion.reserva.fechaInicio}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fechaInicio;
 
-    @NotNull(message = "Elige la fecha de devolución")
+    @NotNull(message = "{validacion.reserva.fechaFin}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fechaFin;
 

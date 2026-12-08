@@ -43,16 +43,16 @@ public class AlquilerService {
     @Transactional
     public Alquiler entregar(Long idReserva) {
         Reserva reserva = reservaRepo.findById(idReserva)
-                .orElseThrow(() -> new ReglaNegocioException("La reserva no existe"));
+                .orElseThrow(() -> new ReglaNegocioException("error.reserva.noExiste"));
         if (reserva.getEstado() != EstadoReserva.CONFIRMADA) {
-            throw new ReglaNegocioException("Solo se entregan vehículos de reservas pagadas (CONFIRMADA)");
+            throw new ReglaNegocioException("error.alquiler.noPagada");
         }
         if (LocalDate.now(reloj).isBefore(reserva.getFechaInicio())) {
-            throw new ReglaNegocioException("La entrega es a partir del " + reserva.getFechaInicio());
+            throw new ReglaNegocioException("error.alquiler.antesDeFecha", reserva.getFechaInicio());
         }
         Vehiculo vehiculo = reserva.getVehiculo();
         if (vehiculo.getEstado() != EstadoVehiculo.DISPONIBLE) {
-            throw new ReglaNegocioException("El vehículo no está disponible para entregarse");
+            throw new ReglaNegocioException("error.alquiler.vehiculoNoDisponible");
         }
         reserva.setEstado(EstadoReserva.EN_CURSO);
         vehiculo.setEstado(EstadoVehiculo.ALQUILADO);
@@ -65,9 +65,9 @@ public class AlquilerService {
     @Transactional
     public Alquiler devolver(Long idAlquiler, String observaciones) {
         Alquiler alquiler = alquilerRepo.findById(idAlquiler)
-                .orElseThrow(() -> new ReglaNegocioException("El alquiler no existe"));
+                .orElseThrow(() -> new ReglaNegocioException("error.alquiler.noExiste"));
         if (alquiler.getEstado() == EstadoAlquiler.DEVUELTO) {
-            throw new ReglaNegocioException("Este vehículo ya fue devuelto");
+            throw new ReglaNegocioException("error.alquiler.yaDevuelto");
         }
         alquiler.registrarDevolucion(LocalDateTime.now(reloj), observaciones);
         Reserva reserva = alquiler.getReserva();
@@ -82,9 +82,9 @@ public class AlquilerService {
     @Transactional
     public void aprobarRevision(Long idVehiculo) {
         Vehiculo vehiculo = vehiculoRepo.findById(idVehiculo)
-                .orElseThrow(() -> new ReglaNegocioException("El vehículo no existe"));
+                .orElseThrow(() -> new ReglaNegocioException("error.vehiculo.noExiste"));
         if (vehiculo.getEstado() != EstadoVehiculo.EN_REVISION) {
-            throw new ReglaNegocioException("El vehículo no está en revisión");
+            throw new ReglaNegocioException("error.vehiculo.noEnRevision");
         }
         vehiculo.setEstado(EstadoVehiculo.DISPONIBLE);
         vehiculoRepo.save(vehiculo);

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: cabecera(#{titulo.catalogo})}"></head>
+<body>
+<nav th:replace="~{fragmentos/layout :: menu}"></nav>
+<!-- Paso 1 del catálogo (HU-17): el cliente elige primero el tipo de vehículo -->
+<header class="mg-hero py-5">
+  <div class="container">
+    <h1 class="fw-bold" th:text="#{catalogo.titulo}">Catálogo de vehículos</h1>
+    <p class="lead mb-0" th:text="#{catalogo.lead}">Elige el tipo de vehículo.</p>
+  </div>
+</header>
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small"><i class="bi bi-check-circle me-1"></i><span th:text="#{catalogo.disponibles(${totalDisponibles})}">6 vehículos disponibles</span></span>
+    <a class="btn btn-outline-dark btn-sm" th:href="@{/catalogo/todos}" th:text="#{catalogo.verToda}">Ver toda la flota</a>
+  </div>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+    <div class="col mg-aparecer" th:each="r : ${categorias}">
+      <div class="card h-100 border-0 shadow-sm mg-categoria position-relative">
+        <img class="mg-foto" th:src="@{${r.categoria.imagen}}" th:alt="#{${r.categoria.clave}}" loading="lazy">
+        <div class="card-body">
+          <h2 class="h5 fw-bold mb-1"><i class="bi me-2" th:classappend="${r.categoria.icono}"></i><span th:text="#{${r.categoria.clave}}">Camionetas 4x4</span></h2>
+          <p class="text-muted small mb-2" th:text="#{${'categoria.desc.' + r.categoria.name()}}">Descripción</p>
+          <p class="small mb-0">
+            <span class="badge" th:classappend="${r.cantidad > 0} ? 'text-bg-success' : 'text-bg-secondary'"
+                  th:text="#{catalogo.disponibles(${r.cantidad})}">2 vehículos disponibles</span>
+            <span th:if="${r.desde}" class="ms-2"><span th:text="#{catalogo.desde}">Desde</span>
+              <strong class="mg-precio" th:text="|S/ ${r.desde}|">S/ 300</strong> <span class="text-muted" th:text="#{moneda.porDia}">por día</span></span>
+          </p>
+        </div>
+        <div class="card-footer bg-white border-0 pb-3">
+          <a class="btn mg-btn w-100 stretched-link" th:href="@{/catalogo/{slug}(slug=${r.categoria.slug})}"
+             th:text="#{catalogo.verModelos}">Ver modelos</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragmentos/layout :: pie}"></footer>
+</body>
+</html>

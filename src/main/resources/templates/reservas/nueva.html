@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragmentos/layout :: cabecera('Nueva reserva')}"></head>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: cabecera(#{titulo.nuevaReserva})}"></head>
 <body>
 <nav th:replace="~{fragmentos/layout :: menu}"></nav>
 <main class="container py-5" style="max-width: 720px">
-  <h1 class="h3 fw-bold mb-4">Reservar vehículo</h1>
+  <h1 class="h3 fw-bold mb-4" th:text="#{reserva.titulo}">Reservar vehículo</h1>
   <div class="card shadow-sm mb-4 border-0">
     <div class="row g-0">
       <div class="col-sm-5">
@@ -13,11 +13,10 @@
       </div>
       <div class="col-sm-7">
     <div class="card-body">
-      <span class="badge mg-badge mb-2" th:text="${vehiculo.categoria}">Camioneta</span>
+      <span class="badge mg-badge mb-2" th:text="#{${vehiculo.tipo.clave}}">Camioneta</span>
       <h2 class="h5" th:text="|${vehiculo.marca} ${vehiculo.modelo}|">Toyota Hilux</h2>
-      <p class="mb-0"><span class="fw-bold mg-precio" th:text="|S/ ${vehiculo.precioDia}|">S/ 320</span> por día ·
-        planes de larga duración: personas -5 % / -10 % / -15 % y empresas con RUC -10 % / -20 % / -25 %
-        desde 7, 30 y 90 días.</p>
+      <p class="mb-0"><span class="fw-bold mg-precio" th:text="|S/ ${vehiculo.precioDia}|">S/ 320</span> <span th:text="#{moneda.porDia}">por día</span> ·
+        <span th:text="#{reserva.planes}">planes</span></p>
     </div>
       </div>
     </div>
@@ -27,20 +26,20 @@
     <input type="hidden" th:field="*{idVehiculo}">
     <div class="row g-3">
       <div class="col-md-6">
-        <label class="form-label" for="fechaInicio">Fecha de inicio</label>
+        <label class="form-label" for="fechaInicio" th:text="#{reserva.inicio}">Fecha de inicio</label>
         <input class="form-control" type="date" th:field="*{fechaInicio}" id="fechaInicio" th:min="${hoy}"
                th:classappend="${#fields.hasErrors('fechaInicio')} ? 'is-invalid'">
         <div class="invalid-feedback" th:errors="*{fechaInicio}">Error</div>
       </div>
       <div class="col-md-6">
-        <label class="form-label" for="fechaFin">Fecha de devolución</label>
+        <label class="form-label" for="fechaFin" th:text="#{reserva.fin}">Fecha de devolución</label>
         <input class="form-control" type="date" th:field="*{fechaFin}" id="fechaFin" th:min="${hoy}"
                th:classappend="${#fields.hasErrors('fechaFin')} ? 'is-invalid'">
         <div class="invalid-feedback" th:errors="*{fechaFin}">Error</div>
       </div>
     </div>
-    <p class="small text-muted mt-3 mb-0">La reserva queda pendiente de pago por 15 minutos. Si no se paga, el vehículo se libera.</p>
-    <button class="btn mg-btn mt-3" type="submit">Reservar</button>
+    <p class="small text-muted mt-3 mb-0" th:text="#{reserva.nota}">nota</p>
+    <button class="btn mg-btn mt-3" type="submit" th:text="#{general.reservar}">Reservar</button>
   </form>
 </main>
 <footer th:replace="~{fragmentos/layout :: pie}"></footer>
