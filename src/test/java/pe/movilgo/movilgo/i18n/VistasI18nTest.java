@@ -163,4 +163,12 @@ class VistasI18nTest {
         mvc.perform(get("/catalogo/buses").param("lang", "es"))
                 .andExpect(content().string(not(containsString("US$"))));
     }
+
+    @Test
+    void preciosIndicanQueIncluyenIgv() throws Exception {
+        mvc.perform(get("/catalogo/buses").param("lang", "es"))
+                .andExpect(content().string(containsString("Precios en soles (S/) con IGV incluido.")));
+        mvc.perform(get("/catalogo").param("lang", "en"))
+                .andExpect(content().string(containsString("IGV sales tax included")));
+    }
 }

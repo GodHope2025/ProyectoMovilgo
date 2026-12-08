@@ -12,6 +12,7 @@
       <h2 class="h5" th:text="|${reserva.vehiculo.marca} ${reserva.vehiculo.modelo}|">Toyota Hilux</h2>
       <p class="mb-1" th:text="#{pago.rango(${#temporals.format(reserva.fechaInicio, #messages.msg('formato.fecha'))}, ${#temporals.format(reserva.fechaFin, #messages.msg('formato.fecha'))}, #{general.dias(${reserva.dias})})}">fechas</p>
       <p class="fs-3 fw-bold mg-precio mb-1" th:text="|S/ ${reserva.montoTotal}|">S/ 640.00</p>
+      <p class="small text-muted mb-1"><i class="bi bi-receipt me-1"></i><span th:text="#{pago.igvIncluido}">IGV incluido</span></p>
       <p class="small text-muted mb-0"><span th:text="#{pago.antesDe}">Paga antes de las</span> <strong th:text="${#temporals.format(reserva.venceEn, 'HH:mm')}">10:15</strong><span th:text="#{pago.despues}">; después la reserva se libera.</span></p>
     </div>
   </div>

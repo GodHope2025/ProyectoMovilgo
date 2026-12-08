@@ -46,6 +46,13 @@ public class PagoService {
         return pagoRepo.save(new Pago(reserva, reserva.getMontoTotal(), metodo, ahora, nuevoCodigo()));
     }
 
+    /** Pago de una reserva del cliente, para emitir su boleta (HU-21). */
+    @Transactional(readOnly = true)
+    public Pago deReserva(String correo, Long idReserva) {
+        Reserva reserva = reservas.buscarDeCliente(correo, idReserva);
+        return pagoRepo.findByReserva(reserva).orElseThrow(() -> new ReglaNegocioException("error.boleta.sinPago"));
+    }
+
     static String nuevoCodigo() {
         return "MG-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
     }

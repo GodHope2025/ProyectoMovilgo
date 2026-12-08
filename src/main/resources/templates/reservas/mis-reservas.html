@@ -5,7 +5,11 @@
 <nav th:replace="~{fragmentos/layout :: menu}"></nav>
 <main class="container py-5">
   <h1 class="h3 fw-bold mb-4" th:text="#{reservas.titulo}">Mis reservas</h1>
-  <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}">Mensaje</div>
+  <div class="alert alert-success d-flex flex-wrap align-items-center justify-content-between gap-2" th:if="${mensaje}">
+    <span th:text="${mensaje}">Mensaje</span>
+    <a class="btn btn-sm mg-btn" th:if="${boletaDe}" th:href="@{/pagos/{id}/boleta(id=${boletaDe})}" target="_blank" rel="noopener">
+      <i class="bi bi-file-earmark-pdf me-1"></i><span th:text="#{boleta.descargar}">Descargar boleta (PDF)</span></a>
+  </div>
   <p class="text-muted" th:if="${#lists.isEmpty(reservas)}"><span th:text="#{reservas.vacio}">Aún no tienes reservas.</span> <a th:href="@{/catalogo}" th:text="#{reservas.verCatalogo}">Ver catálogo</a></p>
   <div class="table-responsive" th:unless="${#lists.isEmpty(reservas)}">
     <table class="table align-middle bg-white shadow-sm">
@@ -20,6 +24,9 @@
           <td th:text="|S/ ${r.montoTotal}|">S/ 640.00</td>
           <td><span class="badge text-bg-secondary" th:text="#{${'estado.reserva.' + r.estado.name()}}">Pendiente de pago</span></td>
           <td class="text-end">
+            <a class="btn btn-sm btn-outline-dark" th:if="${r.estado.name() == 'CONFIRMADA' or r.estado.name() == 'EN_CURSO' or r.estado.name() == 'FINALIZADA'}"
+               th:href="@{/pagos/{id}/boleta(id=${r.idReserva})}" target="_blank" rel="noopener" th:title="#{boleta.descargar}">
+              <i class="bi bi-file-earmark-pdf me-1"></i><span th:text="#{boleta.corto}">Boleta</span></a>
             <a class="btn btn-sm mg-btn" th:if="${r.estado.name() == 'PENDIENTE_PAGO'}" th:href="@{/pagos/{id}(id=${r.idReserva})}" th:text="#{general.pagar}">Pagar</a>
             <form class="d-inline" th:if="${r.estado.name() == 'PENDIENTE_PAGO' or r.estado.name() == 'CONFIRMADA'}"
                   th:action="@{/reservas/{id}/cancelar(id=${r.idReserva})}" method="post">
