@@ -1,44 +1,52 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragmentos/layout :: cabecera('Catálogo')}"></head>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: cabecera(${categoria} ? #{${categoria.clave}} : #{catalogo.todaFlota})}"></head>
 <body>
 <nav th:replace="~{fragmentos/layout :: menu}"></nav>
+<!-- Paso 2 del catálogo (HU-17): modelos de la categoría elegida -->
 <header class="mg-hero py-5">
   <div class="container">
-    <h1 class="fw-bold">Catálogo de vehículos</h1>
-    <p class="lead mb-0">Camionetas 4x4, buses, autos y scooters para minería, empresas y personas.</p>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a class="link-light" th:href="@{/catalogo}" th:text="#{catalogo.migas}">Categorías</a></li>
+        <li class="breadcrumb-item active text-white-50" aria-current="page"
+            th:text="${categoria} ? #{${categoria.clave}} : #{catalogo.todaFlota}">Camionetas 4x4</li>
+      </ol>
+    </nav>
+    <h1 class="fw-bold" th:text="${categoria} ? #{${categoria.clave}} : #{catalogo.todaFlota}">Camionetas 4x4</h1>
+    <p class="lead mb-0" th:text="${categoria} ? #{${'categoria.desc.' + categoria.name()}} : #{catalogo.todaFlota.lead}">Descripción</p>
   </div>
 </header>
 <main class="container py-4">
   <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}">Mensaje</div>
-  <div class="d-flex flex-wrap align-items-center gap-2 mb-4" id="filtros">
-    <span class="small text-muted me-1"><i class="bi bi-funnel me-1"></i>Filtrar:</span>
-    <button type="button" class="btn btn-sm mg-chip activo" data-filtro="">Todos</button>
-    <button type="button" class="btn btn-sm mg-chip" data-filtro="camioneta"><i class="bi bi-truck-front me-1"></i>Camionetas 4x4</button>
-    <button type="button" class="btn btn-sm mg-chip" data-filtro="bus"><i class="bi bi-bus-front me-1"></i>Buses</button>
-    <button type="button" class="btn btn-sm mg-chip" data-filtro="minivan"><i class="bi bi-people me-1"></i>Minivans</button>
-    <button type="button" class="btn btn-sm mg-chip" data-filtro="auto"><i class="bi bi-car-front me-1"></i>Autos</button>
-    <button type="button" class="btn btn-sm mg-chip" data-filtro="scooter"><i class="bi bi-scooter me-1"></i>Scooters</button>
-    <span class="small text-muted ms-auto" id="contadorFlota"></span>
-  </div>
+  <p class="text-muted small mb-3"><i class="bi bi-check-circle me-1"></i><span th:text="#{catalogo.disponibles(${#lists.size(vehiculos)})}">2 vehículos disponibles</span></p>
   <div class="row row-cols-1 row-cols-md-3 g-4">
-    <div class="col" th:each="v : ${vehiculos}" th:attr="data-categoria=${#strings.toLowerCase(v.categoria)}">
+    <div class="col mg-aparecer" th:each="v : ${vehiculos}">
       <div class="card h-100 shadow-sm border-0">
         <img class="mg-foto" th:if="${v.imagen}" th:src="@{${v.imagen}}" th:alt="|${v.marca} ${v.modelo}|" loading="lazy">
         <div class="mg-foto-vacia" th:unless="${v.imagen}"><i class="bi" th:classappend="${v.icono}"></i></div>
         <div class="card-body">
-          <span class="badge mg-badge mb-2" th:text="${v.categoria}">Camioneta</span>
+          <span class="badge mg-badge mb-2" th:text="#{${v.tipo.clave}}">Camioneta</span>
           <h2 class="h5 card-title" th:text="|${v.marca} ${v.modelo}|">Toyota Hilux</h2>
-          <p class="mb-2"><span class="fs-4 fw-bold mg-precio" th:text="|S/ ${v.precioDia}|">S/ 320</span> <small class="text-muted">por día</small></p>
-          <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i><span th:text="${v.estado}">DISPONIBLE</span></span>
+          <p class="mb-1"><span class="fs-4 fw-bold mg-precio" th:text="|S/ ${v.precioDia}|">S/ 320</span> <small class="text-muted" th:text="#{moneda.porDia}">por día</small></p>
+          <span class="mg-referencial d-block" th:if="${cambio}" th:text="|≈ ${cambio.convertir(v.precioDia)}|">≈ US$ 91.85</span>
+          <span class="badge text-bg-success mt-1"><i class="bi bi-check-circle me-1"></i><span th:text="#{${'estado.vehiculo.' + v.estado.name()}}">Disponible</span></span>
         </div>
         <div class="card-footer bg-white border-0 pb-3">
-          <a class="btn mg-btn w-100" th:href="@{/reservas/nueva(vehiculo=${v.idVehiculo})}">Reservar</a>
+          <a class="btn mg-btn w-100" th:href="@{/reservas/nueva(vehiculo=${v.idVehiculo})}" th:text="#{general.reservar}">Reservar</a>
         </div>
       </div>
     </div>
   </div>
-  <p class="text-muted mt-4" th:if="${#lists.isEmpty(vehiculos)}">No hay vehículos disponibles en este momento.</p>
+  <div class="text-center py-4" th:if="${#lists.isEmpty(vehiculos)}">
+    <p class="text-muted" th:text="#{catalogo.vacio}">No hay vehículos disponibles.</p>
+  </div>
+  <p class="mg-referencial mt-4 mb-1"><i class="bi bi-receipt me-1"></i><span th:text="#{moneda.igvIncluido}">Precios en soles (S/) con IGV incluido.</span></p>
+  <p class="mg-referencial mb-0" th:if="${cambio}"><i class="bi bi-currency-exchange me-1"></i>
+    <span th:if="${!cambio.respaldo}" th:text="#{catalogo.referencial(${cambio.simbolo}, ${#temporals.format(cambio.fecha, #messages.msg('formato.fecha'))})}">referencial</span>
+    <span th:if="${cambio.respaldo}" th:text="#{catalogo.referencialRespaldo(${cambio.simbolo})}">aproximado</span>
+    · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" th:text="#{catalogo.fuenteCambio}">ExchangeRate-API</a></p>
+  <a class="btn btn-outline-dark mt-3" th:href="@{/catalogo}"><i class="bi bi-arrow-left me-1"></i><span th:text="#{catalogo.migas}">Categorías</span></a>
 </main>
 <footer th:replace="~{fragmentos/layout :: pie}"></footer>
 </body>

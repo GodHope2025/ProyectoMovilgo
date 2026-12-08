@@ -1,5 +1,10 @@
 package pe.movilgo.movilgo.service;
 
+import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.Comparator;
+import pe.movilgo.movilgo.dto.ResumenCategoria;
+import pe.movilgo.movilgo.model.Categoria;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -25,9 +30,26 @@ public class VehiculoService {
         return vehiculoRepo.findByEstadoOrderByPrecioDiaDesc(EstadoVehiculo.DISPONIBLE);
     }
 
+    /** Vehículos disponibles de una categoría (HU-17). */
+    @Transactional(readOnly = true)
+    public List<Vehiculo> catalogo(Categoria categoria) {
+        return catalogo().stream().filter(v -> v.getTipo() == categoria).toList();
+    }
+
+    /** Resumen para la página de categorías: cantidad disponible y precio más bajo de cada una. */
+    @Transactional(readOnly = true)
+    public List<ResumenCategoria> resumenPorCategoria() {
+        List<Vehiculo> disponibles = catalogo();
+        return Arrays.stream(Categoria.values()).map(c -> {
+            List<Vehiculo> deCategoria = disponibles.stream().filter(v -> v.getTipo() == c).toList();
+            BigDecimal desde = deCategoria.stream().map(Vehiculo::getPrecioDia).min(Comparator.naturalOrder()).orElse(null);
+            return new ResumenCategoria(c, deCategoria.size(), desde);
+        }).toList();
+    }
+
     @Transactional(readOnly = true)
     public Vehiculo buscar(Long idVehiculo) {
         return vehiculoRepo.findById(idVehiculo)
-                .orElseThrow(() -> new ReglaNegocioException("El vehículo no existe"));
+                .orElseThrow(() -> new ReglaNegocioException("error.vehiculo.noExiste"));
     }
 }

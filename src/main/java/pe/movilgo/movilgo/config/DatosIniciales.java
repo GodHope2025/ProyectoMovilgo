@@ -38,19 +38,32 @@ public class DatosIniciales implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (vehiculos.count() == 0) {
-            vehiculos.saveAll(List.of(
-                    new Vehiculo("Toyota", "Hilux 4x4", "Camioneta minera", new BigDecimal("320.00")),
-                    new Vehiculo("Mitsubishi", "L200 4x4", "Camioneta minera", new BigDecimal("300.00")),
-                    new Vehiculo("Toyota", "Coaster", "Bus de personal", new BigDecimal("650.00")),
-                    new Vehiculo("Hyundai", "H-1", "Minivan", new BigDecimal("260.00")),
-                    new Vehiculo("Hyundai", "Accent", "Auto", new BigDecimal("140.00")),
-                    new Vehiculo("Xiaomi", "Scooter 4 Pro", "Scooter", new BigDecimal("45.00"))));
-        }
+        // Agrega a la flota los modelos que falten, también en una base que ya tenía datos (HU-20)
+        flota().stream()
+                .filter(v -> !vehiculos.existsByMarcaAndModelo(v.getMarca(), v.getModelo()))
+                .forEach(vehiculos::save);
         crearPersonal("admin@movilgo.pe", Rol.ADMIN);
         crearPersonal("vendedor@movilgo.pe", Rol.VENDEDOR);
         crearCliente(TipoDocumento.DNI, "45871236", "Lucía Mendoza Rivas", "cliente@movilgo.pe", "Q45871236");
         crearCliente(TipoDocumento.RUC, "20456789123", "Minera Andina del Sur S.A.C.", "minera@movilgo.pe", null);
+    }
+
+    static List<Vehiculo> flota() {
+        return List.of(
+                new Vehiculo("Toyota", "Hilux 4x4", "Camioneta minera", new BigDecimal("320.00")),
+                new Vehiculo("Mitsubishi", "L200 4x4", "Camioneta minera", new BigDecimal("300.00")),
+                new Vehiculo("Nissan", "Frontier 4x4", "Camioneta minera", new BigDecimal("310.00")),
+                new Vehiculo("Toyota", "Land Cruiser 70", "Camioneta minera", new BigDecimal("390.00")),
+                new Vehiculo("Marcopolo", "Paradiso 1200 (50 asientos)", "Bus de personal", new BigDecimal("1250.00")),
+                new Vehiculo("Toyota", "Coaster", "Bus de personal", new BigDecimal("650.00")),
+                new Vehiculo("Hyundai", "County", "Bus de personal", new BigDecimal("560.00")),
+                new Vehiculo("Hyundai", "H-1", "Minivan", new BigDecimal("260.00")),
+                new Vehiculo("Mercedes-Benz", "Sprinter", "Minivan", new BigDecimal("420.00")),
+                new Vehiculo("Toyota", "HiAce", "Minivan", new BigDecimal("340.00")),
+                new Vehiculo("Hyundai", "Accent", "Auto", new BigDecimal("140.00")),
+                new Vehiculo("Toyota", "Yaris", "Auto", new BigDecimal("150.00")),
+                new Vehiculo("Hyundai", "Tucson", "Auto SUV", new BigDecimal("230.00")),
+                new Vehiculo("Xiaomi", "Scooter 4 Pro", "Scooter", new BigDecimal("45.00")));
     }
 
     private void crearPersonal(String correo, Rol rol) {

@@ -1,23 +1,22 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragmentos/layout :: cabecera('Alquiler de vehículos en Arequipa')}"></head>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: cabecera(#{titulo.inicio})}"></head>
 <body>
 <nav th:replace="~{fragmentos/layout :: menu}"></nav>
 
 <header class="mg-portada py-5">
   <div class="container py-md-5">
-    <span class="badge mg-cinta mb-3"><i class="bi bi-geo-alt-fill me-1"></i>Arequipa · Sur del Perú</span>
-    <h1 class="display-5 fw-bold mb-3">Flota lista para <span>la mina</span>, tu empresa y tu viaje</h1>
-    <p class="lead mb-4">Camionetas 4x4, buses de personal, minivans, autos y scooters. Reserva en línea por días,
-      semanas o meses y recoge tu vehículo revisado.</p>
+    <span class="badge mg-cinta mb-3"><i class="bi bi-geo-alt-fill me-1"></i><span th:text="#{inicio.cinta}">Arequipa · Sur del Perú</span></span>
+    <h1 class="display-5 fw-bold mb-3"><th:block th:text="#{inicio.titulo1}">Flota lista para</th:block> <span th:text="#{inicio.titulo2}">la mina</span><th:block th:text="#{inicio.titulo3}">, tu empresa y tu viaje</th:block></h1>
+    <p class="lead mb-4" th:text="#{inicio.lead}">Camionetas 4x4…</p>
     <div class="d-flex flex-wrap gap-2">
-      <a class="btn mg-btn btn-lg" th:href="@{/catalogo}"><i class="bi bi-search me-2"></i>Ver la flota</a>
-      <a class="btn mg-btn-contorno btn-lg" href="#planes">Planes por meses</a>
+      <a class="btn mg-btn btn-lg" th:href="@{/catalogo}"><i class="bi bi-search me-2"></i><span th:text="#{inicio.verFlota}">Ver la flota</span></a>
+      <a class="btn mg-btn-contorno btn-lg" href="#planes" th:text="#{inicio.planesMeses}">Planes por meses</a>
     </div>
     <div class="row g-4 mt-4" style="max-width: 640px">
-      <div class="col-4"><div class="mg-cifra" th:attr="data-contar=${totalDisponibles}" th:text="${totalDisponibles}">6</div><small>vehículos disponibles</small></div>
-      <div class="col-4"><div class="mg-cifra">15 min</div><small>para confirmar tu pago</small></div>
-      <div class="col-4"><div class="mg-cifra"><span data-contar="25" data-prefijo="-" data-sufijo=" %">-25 %</span></div><small>plan trimestral para empresas</small></div>
+      <div class="col-4"><div class="mg-cifra" th:attr="data-contar=${totalDisponibles}" th:text="${totalDisponibles}">6</div><small th:text="#{inicio.cifra.disponibles}">vehículos disponibles</small></div>
+      <div class="col-4"><div class="mg-cifra">15 min</div><small th:text="#{inicio.cifra.pago}">para confirmar tu pago</small></div>
+      <div class="col-4"><div class="mg-cifra"><span data-contar="25" data-prefijo="-" data-sufijo=" %">-25 %</span></div><small th:text="#{inicio.cifra.descuento}">plan trimestral para empresas</small></div>
     </div>
   </div>
 </header>
@@ -26,68 +25,74 @@
   <section class="container py-5">
     <div class="d-flex justify-content-between align-items-end mb-3">
       <div>
-        <h2 class="h3 fw-bold mb-1">Vehículos destacados</h2>
-        <p class="text-muted mb-0">Los más pedidos por mineras y empresas de la región.</p>
+        <h2 class="h3 fw-bold mb-1" th:text="#{inicio.destacados.titulo}">Vehículos destacados</h2>
+        <p class="text-muted mb-0" th:text="#{inicio.destacados.texto}">Los más pedidos</p>
       </div>
-      <a class="btn btn-outline-dark d-none d-md-inline-block" th:href="@{/catalogo}">Ver toda la flota</a>
+      <a class="btn btn-outline-dark d-none d-md-inline-block" th:href="@{/catalogo/todos}" th:text="#{inicio.verToda}">Ver toda la flota</a>
     </div>
     <div class="row row-cols-1 row-cols-md-3 g-4">
       <div class="col mg-aparecer" th:each="v : ${destacados}">
         <div class="card h-100 shadow-sm border-0">
           <img class="mg-foto" th:src="@{${v.imagen}}" th:alt="|${v.marca} ${v.modelo}|" loading="lazy">
           <div class="card-body">
-            <span class="badge mg-badge mb-2" th:text="${v.categoria}">Camioneta</span>
+            <span class="badge mg-badge mb-2" th:text="#{${v.tipo.clave}}">Camioneta</span>
             <h3 class="h5" th:text="|${v.marca} ${v.modelo}|">Toyota Hilux</h3>
             <p class="mb-0"><span class="fs-5 fw-bold mg-precio" th:text="|S/ ${v.precioDia}|">S/ 320</span>
-              <small class="text-muted">por día</small></p>
+              <small class="text-muted" th:text="#{moneda.porDia}">por día</small></p>
+            <span class="mg-referencial d-block" th:if="${cambio}" th:text="|≈ ${cambio.convertir(v.precioDia)}|">≈ US$ 91.85</span>
           </div>
           <div class="card-footer bg-white border-0 pb-3">
-            <a class="btn mg-btn w-100" th:href="@{/reservas/nueva(vehiculo=${v.idVehiculo})}">Reservar</a>
+            <a class="btn mg-btn w-100" th:href="@{/reservas/nueva(vehiculo=${v.idVehiculo})}" th:text="#{general.reservar}">Reservar</a>
           </div>
         </div>
       </div>
     </div>
+    <p class="mg-referencial mt-3 mb-1"><i class="bi bi-receipt me-1"></i><span th:text="#{moneda.igvIncluido}">Precios en soles (S/) con IGV incluido.</span></p>
+    <p class="mg-referencial mb-0" th:if="${cambio}"><i class="bi bi-currency-exchange me-1"></i>
+      <span th:if="${!cambio.respaldo}" th:text="#{catalogo.referencial(${cambio.simbolo}, ${#temporals.format(cambio.fecha, #messages.msg('formato.fecha'))})}">referencial</span>
+      <span th:if="${cambio.respaldo}" th:text="#{catalogo.referencialRespaldo(${cambio.simbolo})}">aproximado</span>
+      · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" th:text="#{catalogo.fuenteCambio}">ExchangeRate-API</a></p>
   </section>
 
   <section id="planes" class="mg-planes py-5">
     <div class="container py-md-3">
       <div class="text-center mb-5">
-        <span class="badge mg-cinta mb-2">Ofertas de larga duración</span>
-        <h2 class="h2 fw-bold">Mientras más tiempo, menos pagas</h2>
-        <p class="text-white-50 mb-0">El descuento se aplica solo al reservar según los días. Personas con DNI y empresas con RUC.</p>
+        <span class="badge mg-cinta mb-2" th:text="#{inicio.planes.cinta}">Ofertas de larga duración</span>
+        <h2 class="h2 fw-bold" th:text="#{inicio.planes.titulo}">Mientras más tiempo, menos pagas</h2>
+        <p class="text-white-50 mb-0" th:text="#{inicio.planes.texto}">El descuento…</p>
       </div>
       <div class="row g-4 align-items-stretch">
         <div class="col-md-4 mg-aparecer">
           <div class="mg-plan">
-            <h3 class="h5 fw-bold mb-1"><i class="bi bi-calendar-week me-2"></i>Semanal</h3>
-            <p class="text-muted small">Desde 7 días</p>
+            <h3 class="h5 fw-bold mb-1"><i class="bi bi-calendar-week me-2"></i><span th:text="#{inicio.plan.semanal}">Semanal</span></h3>
+            <p class="text-muted small" th:text="#{inicio.plan.semanal.desde}">Desde 7 días</p>
             <div class="mg-descuento">-10 %</div>
-            <p class="small mb-3">empresas · <strong>-5 %</strong> personas</p>
-            <p class="small text-muted mb-0">Ideal para turnos de obra y viajes de trabajo.</p>
+            <p class="small mb-3"><span th:text="#{inicio.plan.empresas}">empresas</span> · <strong>-5 %</strong> <span th:text="#{inicio.plan.personas}">personas</span></p>
+            <p class="small text-muted mb-0" th:text="#{inicio.plan.semanal.uso}">Ideal…</p>
           </div>
         </div>
         <div class="col-md-4 mg-aparecer">
           <div class="mg-plan destacado">
-            <span class="badge mg-cinta float-end">Más pedido</span>
-            <h3 class="h5 fw-bold mb-1"><i class="bi bi-calendar-month me-2"></i>Mensual</h3>
-            <p class="text-muted small">Desde 30 días</p>
+            <span class="badge mg-cinta float-end" th:text="#{inicio.plan.masPedido}">Más pedido</span>
+            <h3 class="h5 fw-bold mb-1"><i class="bi bi-calendar-month me-2"></i><span th:text="#{inicio.plan.mensual}">Mensual</span></h3>
+            <p class="text-muted small" th:text="#{inicio.plan.mensual.desde}">Desde 30 días</p>
             <div class="mg-descuento">-20 %</div>
-            <p class="small mb-3">empresas · <strong>-10 %</strong> personas</p>
-            <p class="small text-muted mb-0">Camionetas y buses para la operación minera del mes.</p>
+            <p class="small mb-3"><span th:text="#{inicio.plan.empresas}">empresas</span> · <strong>-10 %</strong> <span th:text="#{inicio.plan.personas}">personas</span></p>
+            <p class="small text-muted mb-0" th:text="#{inicio.plan.mensual.uso}">Camionetas…</p>
           </div>
         </div>
         <div class="col-md-4 mg-aparecer">
           <div class="mg-plan">
-            <h3 class="h5 fw-bold mb-1"><i class="bi bi-calendar3 me-2"></i>Trimestral</h3>
-            <p class="text-muted small">90 días (3 meses)</p>
+            <h3 class="h5 fw-bold mb-1"><i class="bi bi-calendar3 me-2"></i><span th:text="#{inicio.plan.trimestral}">Trimestral</span></h3>
+            <p class="text-muted small" th:text="#{inicio.plan.trimestral.desde}">90 días (3 meses)</p>
             <div class="mg-descuento">-25 %</div>
-            <p class="small mb-3">empresas · <strong>-15 %</strong> personas</p>
-            <p class="small text-muted mb-0">El mejor precio para contratos de campaña.</p>
+            <p class="small mb-3"><span th:text="#{inicio.plan.empresas}">empresas</span> · <strong>-15 %</strong> <span th:text="#{inicio.plan.personas}">personas</span></p>
+            <p class="small text-muted mb-0" th:text="#{inicio.plan.trimestral.uso}">El mejor precio…</p>
           </div>
         </div>
       </div>
       <div class="text-center mt-5">
-        <a class="btn mg-btn btn-lg" th:href="@{/catalogo}">Elegir vehículo</a>
+        <a class="btn mg-btn btn-lg" th:href="@{/catalogo}" th:text="#{inicio.elegirVehiculo}">Elegir vehículo</a>
       </div>
     </div>
   </section>
@@ -95,51 +100,50 @@
   <section id="seguridad" class="mg-seccion-clara py-5">
     <div class="container">
       <div class="text-center mb-4 mg-aparecer">
-        <span class="badge mg-badge mb-2"><i class="bi bi-shield-check me-1"></i>Confianza</span>
-        <h2 class="h3 fw-bold">Tu seguridad es primero</h2>
-        <p class="text-muted mb-0">Así cuidamos tus datos, tu dinero y nuestros vehículos.</p>
+        <span class="badge mg-badge mb-2"><i class="bi bi-shield-check me-1"></i><span th:text="#{inicio.seguridad.cinta}">Confianza</span></span>
+        <h2 class="h3 fw-bold" th:text="#{inicio.seguridad.titulo}">Tu seguridad es primero</h2>
+        <p class="text-muted mb-0" th:text="#{inicio.seguridad.texto}">Así cuidamos…</p>
       </div>
       <div class="row g-4">
         <div class="col-sm-6 col-lg-3 mg-aparecer">
           <span class="mg-icono mb-3"><i class="bi bi-lock"></i></span>
-          <h3 class="h6 fw-bold">Conexión cifrada</h3>
-          <p class="text-muted small mb-0">Todas las páginas viajan por HTTPS: nadie puede leer lo que escribes.</p>
+          <h3 class="h6 fw-bold" th:text="#{inicio.seg.https.titulo}">Conexión cifrada</h3>
+          <p class="text-muted small mb-0" th:text="#{inicio.seg.https.texto}">HTTPS…</p>
         </div>
         <div class="col-sm-6 col-lg-3 mg-aparecer">
           <span class="mg-icono mb-3"><i class="bi bi-key"></i></span>
-          <h3 class="h6 fw-bold">Cuentas protegidas</h3>
-          <p class="text-muted small mb-0">Contraseñas fuertes cifradas con BCrypt y bloqueo tras 5 intentos fallidos.</p>
+          <h3 class="h6 fw-bold" th:text="#{inicio.seg.cuentas.titulo}">Cuentas protegidas</h3>
+          <p class="text-muted small mb-0" th:text="#{inicio.seg.cuentas.texto}">BCrypt…</p>
         </div>
         <div class="col-sm-6 col-lg-3 mg-aparecer">
           <span class="mg-icono mb-3"><i class="bi bi-person-check"></i></span>
-          <h3 class="h6 fw-bold">Clientes verificados</h3>
-          <p class="text-muted small mb-0">DNI, RUC y licencia validados para prevenir fraudes; alerta si un vehículo no vuelve.</p>
+          <h3 class="h6 fw-bold" th:text="#{inicio.seg.clientes.titulo}">Clientes verificados</h3>
+          <p class="text-muted small mb-0" th:text="#{inicio.seg.clientes.texto}">DNI…</p>
         </div>
         <div class="col-sm-6 col-lg-3 mg-aparecer">
           <span class="mg-icono mb-3"><i class="bi bi-file-earmark-lock"></i></span>
-          <h3 class="h6 fw-bold">Datos personales</h3>
-          <p class="text-muted small mb-0">Tratamiento según la Ley N.° 29733. <a th:href="@{/privacidad}">Ver política de privacidad</a>.</p>
+          <h3 class="h6 fw-bold" th:text="#{inicio.seg.datos.titulo}">Datos personales</h3>
+          <p class="text-muted small mb-0"><span th:text="#{inicio.seg.datos.texto}">Ley</span> <a th:href="@{/privacidad}" th:text="#{inicio.seg.datos.enlace}">Ver política de privacidad</a>.</p>
         </div>
       </div>
-      <p class="text-center small text-muted mt-4 mb-0 mg-aparecer"><i class="bi bi-patch-check me-1"></i>Desarrollado con las buenas
-        prácticas de seguridad OWASP Top 10 y los controles de ISO/IEC 27001 como referencia.</p>
+      <p class="text-center small text-muted mt-4 mb-0 mg-aparecer"><i class="bi bi-patch-check me-1"></i><span th:text="#{inicio.seg.normas}">OWASP…</span></p>
     </div>
   </section>
 
   <section class="container py-5">
-    <h2 class="h3 fw-bold text-center mb-4">Reserva en tres pasos</h2>
+    <h2 class="h3 fw-bold text-center mb-4" th:text="#{inicio.pasos.titulo}">Reserva en tres pasos</h2>
     <div class="row g-4">
       <div class="col-md-4 d-flex gap-3 mg-aparecer">
         <span class="mg-paso flex-shrink-0">1</span>
-        <div><h3 class="h6 fw-bold mb-1">Crea tu cuenta</h3><p class="text-muted small mb-0">Persona con DNI o empresa con RUC.</p></div>
+        <div><h3 class="h6 fw-bold mb-1" th:text="#{inicio.paso1.titulo}">Crea tu cuenta</h3><p class="text-muted small mb-0" th:text="#{inicio.paso1.texto}">DNI/RUC</p></div>
       </div>
       <div class="col-md-4 d-flex gap-3 mg-aparecer">
         <span class="mg-paso flex-shrink-0">2</span>
-        <div><h3 class="h6 fw-bold mb-1">Elige fechas y vehículo</h3><p class="text-muted small mb-0">Ves el precio final con tu descuento al instante.</p></div>
+        <div><h3 class="h6 fw-bold mb-1" th:text="#{inicio.paso2.titulo}">Elige</h3><p class="text-muted small mb-0" th:text="#{inicio.paso2.texto}">precio</p></div>
       </div>
       <div class="col-md-4 d-flex gap-3 mg-aparecer">
         <span class="mg-paso flex-shrink-0">3</span>
-        <div><h3 class="h6 fw-bold mb-1">Paga en 15 minutos</h3><p class="text-muted small mb-0">Con tarjeta, Yape, Plin o transferencia.</p></div>
+        <div><h3 class="h6 fw-bold mb-1" th:text="#{inicio.paso3.titulo}">Paga</h3><p class="text-muted small mb-0" th:text="#{inicio.paso3.texto}">medios</p></div>
       </div>
     </div>
   </section>

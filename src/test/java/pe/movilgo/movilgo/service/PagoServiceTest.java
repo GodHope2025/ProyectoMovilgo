@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -75,5 +76,20 @@ class PagoServiceTest {
         reserva.setEstado(EstadoReserva.CONFIRMADA);
         assertThatThrownBy(() -> servicioALas(10, 5).pagar(CORREO, 7L, MetodoPago.PLIN))
                 .isInstanceOf(ReglaNegocioException.class);
+    }
+
+    @Test
+    void laBoletaUsaElPagoDeLaReserva() {
+        Pago pago = new Pago(reserva, new BigDecimal("600.00"), MetodoPago.YAPE, HOY.atTime(10, 5), "MG-ABCD1234");
+        when(pagoRepo.findByReserva(reserva)).thenReturn(Optional.of(pago));
+        assertThat(servicioALas(10, 5).deReserva(CORREO, 7L)).isSameAs(pago);
+    }
+
+    @Test
+    void sinPagoNoHayBoleta() {
+        when(pagoRepo.findByReserva(reserva)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> servicioALas(10, 5).deReserva(CORREO, 7L))
+                .isInstanceOf(ReglaNegocioException.class)
+                .hasMessageContaining("pago registrado");
     }
 }

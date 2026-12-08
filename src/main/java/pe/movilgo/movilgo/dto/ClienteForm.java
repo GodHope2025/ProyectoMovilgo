@@ -15,37 +15,37 @@ public class ClienteForm {
     /** Política de contraseñas: 8 a 64 caracteres con minúscula, mayúscula, número y símbolo. */
     public static final String PATRON_CLAVE = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9\\s])\\S{8,64}$";
 
-    @NotNull(message = "Elige el tipo de documento")
+    @NotNull(message = "{validacion.cliente.tipoDocumento}")
     private TipoDocumento tipoDocumento = TipoDocumento.DNI;
 
-    @NotBlank(message = "Ingresa tu número de documento")
-    @Pattern(regexp = "\\d{8}|\\d{11}", message = "El DNI tiene 8 dígitos y el RUC 11")
+    @NotBlank(message = "{validacion.cliente.numeroDocumento}")
+    @Pattern(regexp = "\\d{8}|\\d{11}", message = "{validacion.cliente.formatoDocumento}")
     private String numeroDocumento;
 
-    @NotBlank(message = "Ingresa tu nombre o razón social")
-    @Size(max = 120, message = "Máximo 120 caracteres")
+    @NotBlank(message = "{validacion.cliente.nombre}")
+    @Size(max = 120, message = "{validacion.maximo120}")
     private String nombre;
 
-    @NotBlank(message = "Ingresa tu celular")
-    @Pattern(regexp = "9\\d{8}", message = "El celular tiene 9 dígitos y empieza con 9")
+    @NotBlank(message = "{validacion.cliente.telefono}")
+    @Pattern(regexp = "9\\d{8}", message = "{validacion.cliente.formatoTelefono}")
     private String telefono;
 
-    @Size(max = 20, message = "Máximo 20 caracteres")
+    @Size(max = 20, message = "{validacion.maximo20}")
     private String licencia;
 
-    @NotBlank(message = "Ingresa tu correo")
-    @Email(message = "Correo no válido")
+    @NotBlank(message = "{validacion.cliente.correo}")
+    @Email(message = "{validacion.cliente.formatoCorreo}")
     private String correo;
 
-    @NotBlank(message = "Ingresa una contraseña")
+    @NotBlank(message = "{validacion.cliente.clave}")
     @Pattern(regexp = PATRON_CLAVE,
-            message = "Usa de 8 a 64 caracteres, sin espacios, con al menos una mayúscula, una minúscula, un número y un símbolo")
+            message = "{validacion.cliente.claveSegura}")
     private String clave;
 
-    @NotBlank(message = "Repite tu contraseña")
+    @NotBlank(message = "{validacion.cliente.confirmarClave}")
     private String confirmarClave;
 
-    @AssertTrue(message = "Debes aceptar la política de privacidad y los términos de uso")
+    @AssertTrue(message = "{validacion.cliente.privacidad}")
     private boolean aceptaPrivacidad;
 
     public TipoDocumento getTipoDocumento() {
@@ -121,7 +121,7 @@ public class ClienteForm {
     }
 
     /** Las dos contraseñas deben coincidir (Bean Validation lo reporta en el campo clavesCoinciden). */
-    @AssertTrue(message = "Las contraseñas no coinciden")
+    @AssertTrue(message = "{validacion.cliente.clavesNoCoinciden}")
     public boolean isClavesCoinciden() {
         return clave == null || clave.equals(confirmarClave);
     }

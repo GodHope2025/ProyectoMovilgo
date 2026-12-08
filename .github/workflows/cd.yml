@@ -1,9 +1,12 @@
-# Entrega continua: cuando se integra a main, vuelve a probar y despliega en Render solo si todo pasa
+# Entrega continua por ambientes (HU-19):
+#   develop -> STAGING (pruebas de QA y aceptación del usuario, base de datos propia)
+#   main    -> PRODUCCIÓN (lo que ven los clientes)
+# En ambos casos se vuelve a probar todo y solo se despliega si las pruebas pasan.
 name: CD - despliegue en la nube
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 jobs:
@@ -16,36 +19,52 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Compilar y ejecutar todas las pruebas
+      - name: Compilar y ejecutar todas las pruebas (con puertas de calidad)
         run: mvn -B -ntp verify
 
   desplegar:
     needs: verificar
     runs-on: ubuntu-latest
+    # El ambiente se elige según la rama: main = produccion, develop = staging
+    environment: ${{ github.ref_name == 'main' && 'produccion' || 'staging' }}
     steps:
+      - name: Elegir el ambiente
+        id: ambiente
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "nombre=producción" >> "$GITHUB_OUTPUT"
+          else
+            echo "nombre=staging" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Disparar el despliegue en Render
         env:
-          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          HOOK_PRODUCCION: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          HOOK_STAGING: ${{ secrets.RENDER_DEPLOY_HOOK_STAGING }}
         run: |
-          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
-            echo "::warning::Falta el secreto RENDER_DEPLOY_HOOK en Settings > Secrets and variables > Actions"
-            exit 1
+          if [ "${{ github.ref_name }}" = "main" ]; then HOOK="$HOOK_PRODUCCION"; else HOOK="$HOOK_STAGING"; fi
+          if [ -z "$HOOK" ]; then
+            echo "::warning::Falta el deploy hook de ${{ steps.ambiente.outputs.nombre }} en Settings > Secrets and variables > Actions"
+            # Producción es obligatoria; staging puede no existir todavía
+            if [ "${{ github.ref_name }}" = "main" ]; then exit 1; else exit 0; fi
           fi
-          curl -fsS -X POST "$RENDER_DEPLOY_HOOK"
-          echo "Despliegue solicitado a Render"
+          curl -fsS -X POST "$HOOK"
+          echo "Despliegue solicitado a Render (${{ steps.ambiente.outputs.nombre }})"
 
       - name: Prueba de humo (la aplicación responde)
         env:
-          APP_URL: ${{ vars.APP_URL }}
+          URL_PRODUCCION: ${{ vars.APP_URL }}
+          URL_STAGING: ${{ vars.STAGING_URL }}
         run: |
-          if [ -z "$APP_URL" ]; then
-            echo "::notice::Define la variable APP_URL para verificar la salud del despliegue"
+          if [ "${{ github.ref_name }}" = "main" ]; then URL="$URL_PRODUCCION"; else URL="$URL_STAGING"; fi
+          if [ -z "$URL" ]; then
+            echo "::notice::Define la variable de la URL del ambiente para verificar su salud"
             exit 0
           fi
           sleep 120
           for intento in $(seq 1 30); do
-            if curl -fsS "$APP_URL/actuator/health" | grep -q '"UP"'; then
-              echo "La aplicación está en línea: $APP_URL"
+            if curl -fsS "$URL/actuator/health" | grep -q '"UP"'; then
+              echo "La aplicación está en línea en ${{ steps.ambiente.outputs.nombre }}: $URL"
               exit 0
             fi
             echo "Esperando a que la aplicación inicie (intento $intento)..."

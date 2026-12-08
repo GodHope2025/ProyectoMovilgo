@@ -1,6 +1,9 @@
 package pe.movilgo.movilgo.model;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,6 +18,26 @@ import jakarta.persistence.Version;
 @Entity
 @Table(name = "vehiculo")
 public class Vehiculo {
+
+    /** Parte del nombre del modelo y archivo de su foto (HU-20 amplía la flota). */
+    private static final Map<String, String> FOTOS = new LinkedHashMap<>();
+
+    static {
+        FOTOS.put("hilux", "hilux");
+        FOTOS.put("l200", "l200");
+        FOTOS.put("frontier", "frontier");
+        FOTOS.put("land cruiser", "landcruiser");
+        FOTOS.put("coaster", "coaster");
+        FOTOS.put("county", "county");
+        FOTOS.put("paradiso", "paradiso");
+        FOTOS.put("h-1", "h1");
+        FOTOS.put("sprinter", "sprinter");
+        FOTOS.put("hiace", "hiace");
+        FOTOS.put("accent", "accent");
+        FOTOS.put("yaris", "yaris");
+        FOTOS.put("tucson", "tucson");
+        FOTOS.put("scooter", "scooter");
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -60,40 +83,21 @@ public class Vehiculo {
 
     /** Foto del catálogo (static/img/vehiculos). Si no hay foto, la vista muestra el ícono de la categoría. */
     public String getImagen() {
-        String m = modelo == null ? "" : modelo.toLowerCase();
-        if (m.contains("hilux")) {
-            return "/img/vehiculos/hilux.webp";
-        }
-        if (m.contains("coaster")) {
-            return "/img/vehiculos/coaster.webp";
-        }
-        if (m.contains("h-1")) {
-            return "/img/vehiculos/h1.webp";
-        }
-        if (m.contains("scooter")) {
-            return "/img/vehiculos/scooter.webp";
-        }
-        if (m.contains("l200")) {
-            return "/img/vehiculos/l200.webp";
-        }
-        if (m.contains("accent")) {
-            return "/img/vehiculos/accent.webp";
-        }
-        return null;
+        String m = modelo == null ? "" : modelo.toLowerCase(Locale.ROOT);
+        return FOTOS.entrySet().stream()
+                .filter(foto -> m.contains(foto.getKey()))
+                .map(foto -> "/img/vehiculos/" + foto.getValue() + ".webp")
+                .findFirst()
+                .orElse(null);
+    }
+
+    /** Categoría normalizada de la flota (HU-17). */
+    public Categoria getTipo() {
+        return Categoria.desde(categoria);
     }
 
     /** Ícono de Bootstrap Icons según la categoría. */
     public String getIcono() {
-        String c = categoria == null ? "" : categoria.toLowerCase();
-        if (c.contains("bus")) {
-            return "bi-bus-front-fill";
-        }
-        if (c.contains("scooter")) {
-            return "bi-scooter";
-        }
-        if (c.contains("auto")) {
-            return "bi-car-front-fill";
-        }
-        return "bi-truck-front-fill";
+        return getTipo().getIcono();
     }
 }

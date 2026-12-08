@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
+import pe.movilgo.movilgo.i18n.Textos;
 import pe.movilgo.movilgo.dto.ClienteForm;
 import pe.movilgo.movilgo.exception.ReglaNegocioException;
 import pe.movilgo.movilgo.model.TipoDocumento;
@@ -21,9 +22,11 @@ public class ClienteController {
     private static final String VISTA = "cliente/registro";
 
     private final ClienteService clientes;
+    private final Textos textos;
 
-    public ClienteController(ClienteService clientes) {
+    public ClienteController(ClienteService clientes, Textos textos) {
         this.clientes = clientes;
+        this.textos = textos;
     }
 
     @ModelAttribute("tipos")
@@ -46,10 +49,10 @@ public class ClienteController {
         try {
             clientes.registrar(form);
         } catch (ReglaNegocioException ex) {
-            model.addAttribute("error", ex.getMessage());
+            model.addAttribute("error", textos.de(ex));
             return VISTA;
         }
-        redireccion.addFlashAttribute("mensaje", "Cuenta creada. Ya puedes iniciar sesión.");
+        redireccion.addFlashAttribute("mensaje", textos.de("mensaje.cuentaCreada"));
         return "redirect:/login";
     }
 }
