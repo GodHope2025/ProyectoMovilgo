@@ -29,16 +29,41 @@ Curso: **Implementación de Soluciones para Plataformas Web** · Certus Arequipa
 | Pagos y tarifas por tipo de cliente (Strategy) | `feature/HU-13-pagos-tarifas` | Renato Sebastián Torres Rodríguez |
 | Entrega, devolución y alerta de no devolución (`@Scheduled`) | `feature/HU-14-alquileres-alertas` | Edy Winder Gutierrez |
 
+## Novedades de la versión 0.4.0 (Sprint 4)
+
+| Historia | Qué agrega | Rama / PR |
+|---|---|---|
+| HU-16 | Internacionalización: español, inglés y portugués (selector en el menú, cookie `movilgo-idioma`, `?lang=`) | `feature/HU-16-17-i18n-categorias` · #11 |
+| HU-17 | Página de categorías y luego la lista de vehículos de cada categoría (`/catalogo`, `/catalogo/{categoria}`) | `feature/HU-16-17-i18n-categorias` · #11 |
+| HU-18 | Servicios externos: precio referencial en US$ / R$ con ExchangeRate-API; API REST pública `/api/v1` documentada en `/swagger-ui.html` | `feature/HU-18-servicios-calidad` · #12 |
+| HU-19 | Puertas de calidad (sin warnings, cobertura mínima 45 %, mensajes completos en los 3 idiomas) y CD por ambientes | `feature/HU-18-servicios-calidad` · #12 |
+| HU-20 | Flota ampliada a 14 vehículos con fotos de Wikimedia Commons | `feature/HU-20-21-flota-boleta` · #13 |
+| HU-21 | Boleta de pago en PDF en el idioma elegido (IGV incluido, documento simulado) | `feature/HU-20-21-flota-boleta` · #13 |
+
+### API REST pública (HU-18)
+
+| Método y ruta | Devuelve |
+|---|---|
+| `GET /api/v1/categorias?lang=es` | Categorías con cantidad de vehículos y precio desde |
+| `GET /api/v1/vehiculos?categoria=buses` | Vehículos disponibles (filtro opcional por categoría) |
+| `GET /api/v1/tipo-cambio?moneda=USD` | Tipo de cambio PEN → USD / BRL usado en la web |
+
+Documentación interactiva: `/swagger-ui.html` · Especificación OpenAPI: `/v3/api-docs`
+
 ## Flujo de integración
 
 ```
-feature/HU-XX  --pull request + revisión + CI verde-->  develop  --pull request de release-->  main  --CD-->  Render
+feature/HU-XX  --pull request + revisión + CI verde-->  develop  --CD-->  staging (QA)
+                                                         develop  --pull request de release-->  main  --CD-->  producción (Render)
 ```
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request revisa los estándares con Checkstyle,
   compila, ejecuta las pruebas JUnit y mide la cobertura con JaCoCo.
-- **CD** (`.github/workflows/cd.yml`): al integrar en `main` vuelve a probar todo y, solo si pasa,
-  despliega en Render y verifica que la aplicación responda en `/actuator/health`.
+- **CD** (`.github/workflows/cd.yml`): al integrar en `develop` despliega en **staging** y al integrar en `main`
+  en **producción**. En ambos casos vuelve a probar todo, despliega solo si pasa y verifica que la aplicación
+  responda en `/actuator/health`.
+- **Puertas de calidad**: el build falla si hay warnings de compilación, si la cobertura de líneas baja de 45 %
+  o si falta una clave de texto en alguno de los tres idiomas.
 - Las reglas del equipo están en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Ejecutar en local (Eclipse + XAMPP)
