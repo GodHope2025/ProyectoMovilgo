@@ -29,7 +29,8 @@
           <span class="badge mg-badge mb-2" th:text="#{${v.tipo.clave}}">Camioneta</span>
           <h2 class="h5 card-title" th:text="|${v.marca} ${v.modelo}|">Toyota Hilux</h2>
           <p class="mb-1"><span class="fs-4 fw-bold mg-precio" th:text="|S/ ${v.precioDia}|">S/ 320</span> <small class="text-muted" th:text="#{moneda.porDia}">por día</small></p>
-          <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i><span th:text="#{${'estado.vehiculo.' + v.estado.name()}}">Disponible</span></span>
+          <span class="mg-referencial d-block" th:if="${cambio}" th:text="|≈ ${cambio.convertir(v.precioDia)}|">≈ US$ 91.85</span>
+          <span class="badge text-bg-success mt-1"><i class="bi bi-check-circle me-1"></i><span th:text="#{${'estado.vehiculo.' + v.estado.name()}}">Disponible</span></span>
         </div>
         <div class="card-footer bg-white border-0 pb-3">
           <a class="btn mg-btn w-100" th:href="@{/reservas/nueva(vehiculo=${v.idVehiculo})}" th:text="#{general.reservar}">Reservar</a>
@@ -40,6 +41,10 @@
   <div class="text-center py-4" th:if="${#lists.isEmpty(vehiculos)}">
     <p class="text-muted" th:text="#{catalogo.vacio}">No hay vehículos disponibles.</p>
   </div>
+  <p class="mg-referencial mt-4 mb-0" th:if="${cambio}"><i class="bi bi-currency-exchange me-1"></i>
+    <span th:if="${!cambio.respaldo}" th:text="#{catalogo.referencial(${cambio.simbolo}, ${#temporals.format(cambio.fecha, #messages.msg('formato.fecha'))})}">referencial</span>
+    <span th:if="${cambio.respaldo}" th:text="#{catalogo.referencialRespaldo(${cambio.simbolo})}">aproximado</span>
+    · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" th:text="#{catalogo.fuenteCambio}">ExchangeRate-API</a></p>
   <a class="btn btn-outline-dark mt-3" th:href="@{/catalogo}"><i class="bi bi-arrow-left me-1"></i><span th:text="#{catalogo.migas}">Categorías</span></a>
 </main>
 <footer th:replace="~{fragmentos/layout :: pie}"></footer>
