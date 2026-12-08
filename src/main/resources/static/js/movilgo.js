@@ -5,7 +5,8 @@ document.querySelectorAll('[data-mostrar-clave]').forEach(function (boton) {
     var visible = campo.type === 'text';
     campo.type = visible ? 'password' : 'text';
     boton.querySelector('i').className = visible ? 'bi bi-eye' : 'bi bi-eye-slash';
-    boton.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+    // Los textos vienen traducidos desde la vista (i18n): data-texto-mostrar y data-texto-ocultar
+    boton.setAttribute('aria-label', boton.getAttribute(visible ? 'data-texto-mostrar' : 'data-texto-ocultar'));
   });
 });
 
@@ -72,24 +73,3 @@ document.querySelectorAll('[data-contar]').forEach(function (el) {
   };
   requestAnimationFrame(paso);
 });
-
-// Catálogo: filtrar la flota por tipo de vehículo sin recargar la página
-var chips = document.querySelectorAll('[data-filtro]');
-var contador = document.getElementById('contadorFlota');
-var filtrar = function (tipo) {
-  var visibles = 0;
-  document.querySelectorAll('[data-categoria]').forEach(function (c) {
-    var mostrar = !tipo || c.getAttribute('data-categoria').indexOf(tipo) >= 0;
-    c.hidden = !mostrar;
-    if (mostrar) { visibles++; }
-  });
-  if (contador) { contador.textContent = visibles + (visibles === 1 ? ' vehículo' : ' vehículos'); }
-};
-chips.forEach(function (chip) {
-  chip.addEventListener('click', function () {
-    chips.forEach(function (c) { c.classList.remove('activo'); });
-    chip.classList.add('activo');
-    filtrar(chip.getAttribute('data-filtro'));
-  });
-});
-if (chips.length) { filtrar(''); }

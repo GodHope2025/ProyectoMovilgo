@@ -35,14 +35,14 @@ public class ClienteService {
         validarDocumento(form.getTipoDocumento(), documento);
         String licencia = form.getLicencia() == null ? "" : form.getLicencia().trim();
         if (form.getTipoDocumento() == TipoDocumento.DNI && licencia.isEmpty()) {
-            throw new ReglaNegocioException("Para alquilar como persona necesitas registrar tu licencia de conducir");
+            throw new ReglaNegocioException("error.cliente.sinLicencia");
         }
         String correo = form.getCorreo().trim().toLowerCase(Locale.ROOT);
         if (usuarioRepo.existsByCorreo(correo)) {
-            throw new ReglaNegocioException("Ya existe una cuenta con ese correo");
+            throw new ReglaNegocioException("error.cliente.correoRepetido");
         }
         if (clienteRepo.existsByNumeroDocumento(documento)) {
-            throw new ReglaNegocioException("Ya existe un cliente con ese documento");
+            throw new ReglaNegocioException("error.cliente.documentoRepetido");
         }
         Usuario usuario = usuarioRepo.save(new Usuario(correo, codificador.encode(form.getClave()), Rol.CLIENTE));
         return clienteRepo.save(new Cliente(form.getTipoDocumento(), documento, form.getNombre().trim(),
@@ -52,15 +52,15 @@ public class ClienteService {
     @Transactional(readOnly = true)
     public Cliente buscarPorCorreo(String correo) {
         return clienteRepo.findByUsuarioCorreo(correo)
-                .orElseThrow(() -> new ReglaNegocioException("No se encontró el cliente de la sesión"));
+                .orElseThrow(() -> new ReglaNegocioException("error.cliente.sinSesion"));
     }
 
     static void validarDocumento(TipoDocumento tipo, String numero) {
         if (tipo == TipoDocumento.DNI && !numero.matches("\\d{8}")) {
-            throw new ReglaNegocioException("El DNI debe tener 8 dígitos");
+            throw new ReglaNegocioException("error.cliente.dni");
         }
         if (tipo == TipoDocumento.RUC && !numero.matches("(10|20)\\d{9}")) {
-            throw new ReglaNegocioException("El RUC debe tener 11 dígitos y empezar con 10 o 20");
+            throw new ReglaNegocioException("error.cliente.ruc");
         }
     }
 }

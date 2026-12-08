@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
+import pe.movilgo.movilgo.i18n.Textos;
 import pe.movilgo.movilgo.dto.ReservaForm;
 import pe.movilgo.movilgo.exception.ReglaNegocioException;
 import pe.movilgo.movilgo.model.Reserva;
@@ -32,11 +33,13 @@ public class ReservaController {
     private final ReservaService reservas;
     private final VehiculoService vehiculos;
     private final Clock reloj;
+    private final Textos textos;
 
-    public ReservaController(ReservaService reservas, VehiculoService vehiculos, Clock reloj) {
+    public ReservaController(ReservaService reservas, VehiculoService vehiculos, Clock reloj, Textos textos) {
         this.reservas = reservas;
         this.vehiculos = vehiculos;
         this.reloj = reloj;
+        this.textos = textos;
     }
 
     @GetMapping
@@ -60,10 +63,10 @@ public class ReservaController {
         if (!errores.hasErrors()) {
             try {
                 Reserva reserva = reservas.crear(principal.getName(), form);
-                redireccion.addFlashAttribute("mensaje", "Reserva creada. Tienes 15 minutos para pagarla.");
+                redireccion.addFlashAttribute("mensaje", textos.de("mensaje.reservaCreada"));
                 return "redirect:/pagos/" + reserva.getIdReserva();
             } catch (ReglaNegocioException ex) {
-                model.addAttribute("error", ex.getMessage());
+                model.addAttribute("error", textos.de(ex));
             }
         }
         model.addAttribute("vehiculo", vehiculos.buscar(form.getIdVehiculo()));
@@ -74,7 +77,7 @@ public class ReservaController {
     @PostMapping("/{id}/cancelar")
     public String cancelar(@PathVariable("id") Long idReserva, Principal principal, RedirectAttributes redireccion) {
         reservas.cancelar(principal.getName(), idReserva);
-        redireccion.addFlashAttribute("mensaje", "Reserva cancelada.");
+        redireccion.addFlashAttribute("mensaje", textos.de("mensaje.reservaCancelada"));
         return "redirect:/reservas";
     }
 }
