@@ -49,18 +49,18 @@ public class ReservaService {
     public Reserva crear(String correo, ReservaForm form) {
         Cliente cliente = clientes.buscarPorCorreo(correo);
         if (cliente.isEnListaNegra()) {
-            throw new ReglaNegocioException("Tu cuenta tiene una restricción. Comunícate con MovilGo.");
+            throw new ReglaNegocioException("error.cliente.restringido");
         }
         LocalDate inicio = form.getFechaInicio();
         LocalDate fin = form.getFechaFin();
         validarFechas(inicio, fin);
         Vehiculo vehiculo = vehiculoRepo.buscarParaReservar(form.getIdVehiculo())
-                .orElseThrow(() -> new ReglaNegocioException("El vehículo no existe"));
+                .orElseThrow(() -> new ReglaNegocioException("error.vehiculo.noExiste"));
         if (vehiculo.getEstado() != EstadoVehiculo.DISPONIBLE) {
-            throw new ReglaNegocioException("El vehículo no está disponible para reservas");
+            throw new ReglaNegocioException("error.vehiculo.noDisponible");
         }
         if (reservaRepo.existeCruce(vehiculo.getIdVehiculo(), inicio, fin, ACTIVAS)) {
-            throw new ReglaNegocioException("El vehículo ya está reservado en esas fechas. Elige otras fechas u otro vehículo.");
+            throw new ReglaNegocioException("error.reserva.cruce");
         }
         long dias = Reserva.contarDias(inicio, fin);
         BigDecimal monto = tarifas.calcular(cliente, vehiculo.getPrecioDia(), dias);
@@ -75,9 +75,9 @@ public class ReservaService {
     @Transactional(readOnly = true)
     public Reserva buscarDeCliente(String correo, Long idReserva) {
         Reserva reserva = reservaRepo.findById(idReserva)
-                .orElseThrow(() -> new ReglaNegocioException("La reserva no existe"));
+                .orElseThrow(() -> new ReglaNegocioException("error.reserva.noExiste"));
         if (!reserva.getCliente().getUsuario().getCorreo().equals(correo)) {
-            throw new ReglaNegocioException("La reserva no existe");
+            throw new ReglaNegocioException("error.reserva.noExiste");
         }
         return reserva;
     }
@@ -86,7 +86,7 @@ public class ReservaService {
     public void cancelar(String correo, Long idReserva) {
         Reserva reserva = buscarDeCliente(correo, idReserva);
         if (reserva.getEstado() != EstadoReserva.PENDIENTE_PAGO && reserva.getEstado() != EstadoReserva.CONFIRMADA) {
-            throw new ReglaNegocioException("Solo se pueden cancelar reservas pendientes o confirmadas");
+            throw new ReglaNegocioException("error.reserva.noCancelable");
         }
         reserva.setEstado(EstadoReserva.CANCELADA);
         reservaRepo.save(reserva);
@@ -104,16 +104,16 @@ public class ReservaService {
 
     void validarFechas(LocalDate inicio, LocalDate fin) {
         if (inicio == null || fin == null) {
-            throw new ReglaNegocioException("Elige las fechas de inicio y devolución");
+            throw new ReglaNegocioException("error.reserva.sinFechas");
         }
         if (inicio.isBefore(LocalDate.now(reloj))) {
-            throw new ReglaNegocioException("La fecha de inicio no puede estar en el pasado");
+            throw new ReglaNegocioException("error.reserva.fechaPasada");
         }
         if (fin.isBefore(inicio)) {
-            throw new ReglaNegocioException("La devolución debe ser el mismo día del inicio o después");
+            throw new ReglaNegocioException("error.reserva.fechaFinAntes");
         }
         if (Reserva.contarDias(inicio, fin) > MAXIMO_DIAS) {
-            throw new ReglaNegocioException("Una reserva puede durar como máximo " + MAXIMO_DIAS + " días");
+            throw new ReglaNegocioException("error.reserva.maximoDias", MAXIMO_DIAS);
         }
     }
 }

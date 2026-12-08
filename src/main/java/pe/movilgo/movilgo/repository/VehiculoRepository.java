@@ -18,6 +18,8 @@ public interface VehiculoRepository extends JpaRepository<Vehiculo, Long> {
 
     List<Vehiculo> findByEstado(EstadoVehiculo estado);
 
+    boolean existsByMarcaAndModelo(String marca, String modelo);
+
     /**
      * Lee el vehículo e incrementa su @Version al confirmar la transacción.
      * Si dos clientes reservan el mismo vehículo a la vez, el segundo recibe un error de concurrencia (RN-02).

@@ -32,18 +32,25 @@ public class PagoService {
     @Transactional
     public Pago pagar(String correo, Long idReserva, MetodoPago metodo) {
         if (metodo == null) {
-            throw new ReglaNegocioException("Elige un medio de pago");
+            throw new ReglaNegocioException("error.pago.sinMetodo");
         }
         Reserva reserva = reservas.buscarDeCliente(correo, idReserva);
         if (reserva.getEstado() != EstadoReserva.PENDIENTE_PAGO || pagoRepo.existsByReserva(reserva)) {
-            throw new ReglaNegocioException("Esta reserva no está pendiente de pago");
+            throw new ReglaNegocioException("error.pago.noPendiente");
         }
         LocalDateTime ahora = LocalDateTime.now(reloj);
         if (reserva.estaVencida(ahora)) {
-            throw new ReglaNegocioException("Pasaron los 15 minutos para pagar. Vuelve a reservar el vehículo.");
+            throw new ReglaNegocioException("error.pago.vencido");
         }
         reserva.setEstado(EstadoReserva.CONFIRMADA);
         return pagoRepo.save(new Pago(reserva, reserva.getMontoTotal(), metodo, ahora, nuevoCodigo()));
+    }
+
+    /** Pago de una reserva del cliente, para emitir su boleta (HU-21). */
+    @Transactional(readOnly = true)
+    public Pago deReserva(String correo, Long idReserva) {
+        Reserva reserva = reservas.buscarDeCliente(correo, idReserva);
+        return pagoRepo.findByReserva(reserva).orElseThrow(() -> new ReglaNegocioException("error.boleta.sinPago"));
     }
 
     static String nuevoCodigo() {

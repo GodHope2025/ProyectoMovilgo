@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import pe.movilgo.movilgo.i18n.Textos;
 import pe.movilgo.movilgo.service.AlquilerService;
 
 /** Panel del personal (administrador y vendedor): entregas, devoluciones y alertas. */
@@ -17,9 +18,11 @@ import pe.movilgo.movilgo.service.AlquilerService;
 public class AdminController {
 
     private final AlquilerService alquileres;
+    private final Textos textos;
 
-    public AdminController(AlquilerService alquileres) {
+    public AdminController(AlquilerService alquileres, Textos textos) {
         this.alquileres = alquileres;
+        this.textos = textos;
     }
 
     @GetMapping
@@ -34,7 +37,7 @@ public class AdminController {
     @PostMapping("/reservas/{id}/entregar")
     public String entregar(@PathVariable("id") Long idReserva, RedirectAttributes redireccion) {
         alquileres.entregar(idReserva);
-        redireccion.addFlashAttribute("mensaje", "Vehículo entregado. El alquiler está en curso.");
+        redireccion.addFlashAttribute("mensaje", textos.de("mensaje.vehiculoEntregado"));
         return "redirect:/admin";
     }
 
@@ -42,14 +45,14 @@ public class AdminController {
     public String devolver(@PathVariable("id") Long idAlquiler,
             @RequestParam(name = "observaciones", required = false) String observaciones, RedirectAttributes redireccion) {
         alquileres.devolver(idAlquiler, observaciones);
-        redireccion.addFlashAttribute("mensaje", "Devolución registrada. El vehículo pasa a revisión.");
+        redireccion.addFlashAttribute("mensaje", textos.de("mensaje.devolucionRegistrada"));
         return "redirect:/admin";
     }
 
     @PostMapping("/vehiculos/{id}/aprobar")
     public String aprobar(@PathVariable("id") Long idVehiculo, RedirectAttributes redireccion) {
         alquileres.aprobarRevision(idVehiculo);
-        redireccion.addFlashAttribute("mensaje", "Revisión aprobada. El vehículo vuelve al catálogo.");
+        redireccion.addFlashAttribute("mensaje", textos.de("mensaje.revisionAprobada"));
         return "redirect:/admin";
     }
 }
